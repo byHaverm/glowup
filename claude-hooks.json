@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.thinking" }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.thinking" }] }
+    ],
+    "Notification": [
+      { "matcher": "permission_prompt",
+        "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.waiting" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.done" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.idle" }] }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 #!/bin/bash
-# Start or stop the moving RGB light around the screen edges.
+# Start or stop Edge Glow, or send it an agent status.
 # Usage: ./glow.sh start | stop | restart
+#        ./glow.sh notify idle | thinking | waiting | done | error
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,9 +13,9 @@ start() {
     echo "Already running (pid $(pgrep -x "$NAME" | paste -sd' ' -))."
     return
   fi
-  if [[ ! -x $BIN || EdgeGlow.swift -nt $BIN ]]; then
+  if [[ ! -x $BIN || -n $(find Sources -name '*.swift' -newer "$BIN") ]]; then
     echo "Building..."
-    swiftc -O EdgeGlow.swift -o "$BIN"
+    swiftc -O Sources/*.swift -o "$BIN"
   fi
   nohup "$BIN" >/dev/null 2>&1 &
   sleep 0.5
@@ -35,9 +36,18 @@ stop() {
   echo "Glow off."
 }
 
+# Uses macOS's own notifyutil, so it is instant and does nothing when Edge Glow is not running.
+notify() {
+  case "${1:-}" in
+    idle|thinking|waiting|done|error) notifyutil -p "com.edgeglow.status.$1" ;;
+    *) echo "Usage: $0 notify idle|thinking|waiting|done|error"; exit 1 ;;
+  esac
+}
+
 case "${1:-}" in
   start) start ;;
   stop) stop ;;
   restart) stop; sleep 0.3; start ;;
-  *) echo "Usage: $0 start|stop|restart"; exit 1 ;;
+  notify) notify "${2:-}" ;;
+  *) echo "Usage: $0 start|stop|restart|notify <state>"; exit 1 ;;
 esac
