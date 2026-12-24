@@ -45,7 +45,7 @@ final class GlowController {
             let size = screen.frame.size
             let notch = Halo.cameraNotch(on: screen)?.offsetBy(dx: -screen.frame.minX, dy: -screen.frame.minY)
             let ring = Ring(size: size, notch: notch, scale: screen.backingScaleFactor, theme: theme,
-                            lapSeconds: Prefs.speed.lapSeconds)
+                            lapSeconds: Prefs.speed.lapSeconds, alwaysGlow: Prefs.alwaysGlow)
             var bands: [[CALayer]] = []
             var top: [CALayer] = []
             for strip in ring.strips {

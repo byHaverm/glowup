@@ -111,7 +111,8 @@ struct RingPath {
 }
 
 /// The ring: one strip per straight piece of the path, each with the always-on line that breathes
-/// and a comet tape that slides. Kept as an object so status effects can be added while it runs.
+/// and a comet tape that slides. With "Always glow" the line stays bright and there is no comet.
+/// Kept as an object so status effects can be added while it runs.
 final class Ring {
     let strips: [CALayer]
     private let path: RingPath
@@ -120,7 +121,7 @@ final class Ring {
     private var cometSpeed: Float = 1
 
     /// `notch` is the camera notch in screen-local coordinates, or nil when there is none.
-    init(size: CGSize, notch: CGRect?, scale: CGFloat, theme: Theme, lapSeconds: Double) {
+    init(size: CGSize, notch: CGRect?, scale: CGFloat, theme: Theme, lapSeconds: Double, alwaysGlow: Bool) {
         self.scale = scale
         let path = RingPath(size: size, notch: notch)
         self.path = path
@@ -144,15 +145,16 @@ final class Ring {
             strip.masksToBounds = true
 
             // The always-on line: full brightness during the welcome sweep, then it settles
-            // and breathes.
+            // and breathes, or with "Always glow" stays at steadyBrightness.
+            let rest = alwaysGlow ? steadyBrightness : breathHigh
             let base = CALayer()
             base.frame = strip.bounds
             base.contents = makeBaseImage(edge: edge, perimeter: perimeter, scale: scale, theme: theme)
             base.contentsGravity = .resize
-            base.opacity = breathHigh
+            base.opacity = rest
             let settleAt = welcomeSeconds + 0.2, settled = welcomeSeconds + 1.2
             let intro = CAKeyframeAnimation(keyPath: "opacity")
-            intro.values = [1, 1, breathHigh]
+            intro.values = [1, 1, rest]
             intro.keyTimes = [0, NSNumber(value: settleAt / settled), 1]
             intro.beginTime = start
             intro.duration = settled
@@ -161,15 +163,19 @@ final class Ring {
             intro.preferredFrameRateRange = CAFrameRateRange(minimum: framesPerSecond, maximum: framesPerSecond,
                                                              preferred: framesPerSecond)
             base.add(intro, forKey: "intro")
-            let breathe = animation("opacity", from: breathHigh, to: breathLow, begin: start + settled,
-                                    duration: breathSeconds / 2)
-            breathe.autoreverses = true
-            breathe.repeatCount = .infinity
-            breathe.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            base.add(breathe, forKey: "breathe")
+            if !alwaysGlow {
+                let breathe = animation("opacity", from: breathHigh, to: breathLow, begin: start + settled,
+                                        duration: breathSeconds / 2)
+                breathe.autoreverses = true
+                breathe.repeatCount = .infinity
+                breathe.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                base.add(breathe, forKey: "breathe")
+            }
             base.mask = path.sweepMask(for: edge, start: start, seconds: welcomeSeconds)
             strip.addSublayer(base)
             bases.append(base)
+            strips.append(strip)
+            if alwaysGlow { continue }   // a still ring: no comet, so nothing moves
 
             // The comet: a tape long enough to cover the edge while sliding one full period.
             // It slides forward one period per loop and jumps back, which looks seamless because
@@ -196,8 +202,6 @@ final class Ring {
             cometBox.addSublayer(tape)
             strip.addSublayer(cometBox)
             boxes.append(cometBox)
-
-            strips.append(strip)
         }
         self.strips = strips
         cometBoxes = boxes

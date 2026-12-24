@@ -9,6 +9,7 @@ let glowWidth: CGFloat = 30        // how far the soft glow reaches into the scr
 let breathLow: Float = 0.15        // the always-on line breathes between these two brightnesses
 let breathHigh: Float = 0.45
 let breathSeconds: Double = 5      // one full breath, in and out
+let steadyBrightness: Float = 1    // the line's brightness when "Always glow" is on (nothing moves)
 let welcomeSeconds: Double = 1.4   // the opening sweep from the notch down both sides
 let framesPerSecond: Float = 60    // 60 keeps the comet smooth; 30 saves battery
 
@@ -69,6 +70,11 @@ enum Prefs {
     static var isOn: Bool {
         get { store.object(forKey: "on") as? Bool ?? true }
         set { store.set(newValue, forKey: "on") }
+    }
+    /// On: a still ring at steadyBrightness, with no breathing and no comet. Off by default.
+    static var alwaysGlow: Bool {
+        get { store.bool(forKey: "alwaysGlow") }
+        set { store.set(newValue, forKey: "alwaysGlow") }
     }
     static var theme: ThemeChoice {
         get { ThemeChoice(rawValue: store.string(forKey: "theme") ?? "") ?? .neon }

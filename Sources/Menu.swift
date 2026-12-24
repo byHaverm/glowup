@@ -24,6 +24,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         title.isEnabled = false
         menu.addItem(title)
         menu.addItem(entry("Glow on", #selector(toggle), checked: Prefs.isOn))
+        menu.addItem(entry("Always glow", #selector(toggleAlwaysGlow), checked: Prefs.alwaysGlow))
         menu.addItem(.separator())
         menu.addItem(submenu("Theme", ThemeChoice.allCases.map { ($0.title, $0.rawValue, $0 == Prefs.theme) },
                              #selector(pickTheme)))
@@ -60,6 +61,11 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc private func toggle() {
         Prefs.isOn.toggle()
+        controller.rebuild()
+    }
+
+    @objc private func toggleAlwaysGlow() {
+        Prefs.alwaysGlow.toggle()
         controller.rebuild()
     }
 
