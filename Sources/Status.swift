@@ -2,7 +2,7 @@ import AppKit
 import notify
 
 /// What an AI coding agent (Claude, Codex, Cursor) or any script says it is doing. Sent with
-/// `./glow.sh notify <state>` or `notifyutil -p com.edgeglow.status.<state>`.
+/// `./glow.sh notify <state>` or `notifyutil -p com.glowup.status.<state>`.
 enum AgentState: String, CaseIterable {
     case idle, thinking, waiting, done, error
 
@@ -37,7 +37,7 @@ enum AgentState: String, CaseIterable {
     }
 
     /// The signal name this state arrives on.
-    var signal: String { "com.edgeglow.status.\(rawValue)" }
+    var signal: String { "com.glowup.status.\(rawValue)" }
 }
 
 /// Listens for the status signals. These are macOS's own lightweight notifications, so a sender

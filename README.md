@@ -1,4 +1,4 @@
-# Edge Glow
+# GlowUp
 
 Car-style ambient light around the edges of your Mac screen. A soft neon line glows all the way
 around, a bright comet chases over it, and a halo hugs the camera notch. It can also show what
@@ -15,17 +15,17 @@ You need macOS 12 or later, [Homebrew](https://brew.sh) and Apple's command line
 (`xcode-select --install`).
 
 ```bash
-brew install USERNAME/tap/edge-glow
-brew services start edge-glow      # start now and at every login
+brew install USERNAME/tap/glowup
+brew services start glowup      # start now and at every login
 ```
 
-To stop it: `brew services stop edge-glow`. To remove it: `brew uninstall edge-glow`.
+To stop it: `brew services stop glowup`. To remove it: `brew uninstall glowup`.
 
 ### From source
 
 ```bash
-git clone https://github.com/USERNAME/edge-glow.git
-cd edge-glow
+git clone https://github.com/USERNAME/glowup.git
+cd glowup
 ./glow.sh start      # builds on first run, then starts
 ./glow.sh stop
 ```
@@ -51,11 +51,11 @@ Your choices are remembered between runs.
 Any script or agent can set the status:
 
 ```bash
-notifyutil -p com.edgeglow.status.thinking   # purple, comet runs faster
-notifyutil -p com.edgeglow.status.waiting    # amber, comet slows down
-notifyutil -p com.edgeglow.status.done       # green sweep
-notifyutil -p com.edgeglow.status.error      # red flashes
-notifyutil -p com.edgeglow.status.idle       # back to normal
+notifyutil -p com.glowup.status.thinking   # purple, comet runs faster
+notifyutil -p com.glowup.status.waiting    # amber, comet slows down
+notifyutil -p com.glowup.status.done       # green sweep
+notifyutil -p com.glowup.status.error      # red flashes
+notifyutil -p com.glowup.status.idle       # back to normal
 ```
 
 Done and error go back to normal after a few seconds. Thinking and waiting stay until the next
@@ -67,7 +67,7 @@ Add the hooks from [claude-hooks.json](claude-hooks.json) to the `hooks` section
 `~/.claude/settings.json` (merge them with any hooks you already have). The light then turns
 purple while Claude works, amber when it asks for permission, and green when it finishes.
 
-With Homebrew the file is also at `$(brew --prefix)/share/edge-glow/claude-hooks.json`.
+With Homebrew the file is also at `$(brew --prefix)/share/glowup/claude-hooks.json`.
 
 ## Tuning
 

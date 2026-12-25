@@ -1,20 +1,20 @@
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.thinking" }] }
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.glowup.status.thinking" }] }
     ],
     "PostToolUse": [
-      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.thinking" }] }
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.glowup.status.thinking" }] }
     ],
     "Notification": [
       { "matcher": "permission_prompt",
-        "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.waiting" }] }
+        "hooks": [{ "type": "command", "command": "notifyutil -p com.glowup.status.waiting" }] }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.done" }] }
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.glowup.status.done" }] }
     ],
     "SessionEnd": [
-      { "hooks": [{ "type": "command", "command": "notifyutil -p com.edgeglow.status.idle" }] }
+      { "hooks": [{ "type": "command", "command": "notifyutil -p com.glowup.status.idle" }] }
     ]
   }
 }

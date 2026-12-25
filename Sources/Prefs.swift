@@ -63,9 +63,9 @@ enum Speed: String, CaseIterable {
     }
 }
 
-/// Stored in ~/Library/Preferences/com.edgeglow.app.plist (`defaults read com.edgeglow.app`).
+/// Stored in ~/Library/Preferences/com.glowup.app.plist (`defaults read com.glowup.app`).
 enum Prefs {
-    private static let store = UserDefaults(suiteName: "com.edgeglow.app")!
+    private static let store = UserDefaults(suiteName: "com.glowup.app")!
 
     static var isOn: Bool {
         get { store.object(forKey: "on") as? Bool ?? true }

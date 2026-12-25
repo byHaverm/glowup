@@ -1,3 +1,6 @@
 # The built program (./glow.sh start builds it from Sources)
-/edge-glow
+/glowup
 .DS_Store
+
+# Local agent settings, not part of the app
+.git-guard.json

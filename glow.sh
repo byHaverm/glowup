@@ -1,12 +1,12 @@
 #!/bin/bash
-# Start or stop Edge Glow, or send it an agent status.
+# Start or stop GlowUp, or send it an agent status.
 # Usage: ./glow.sh start | stop | restart
 #        ./glow.sh notify idle | thinking | waiting | done | error
 set -euo pipefail
 cd "$(dirname "$0")"
 
-BIN=./edge-glow
-NAME=edge-glow   # the process name; only our program is called exactly this
+BIN=./glowup
+NAME=glowup   # the process name; only our program is called exactly this
 
 start() {
   if pgrep -x "$NAME" >/dev/null; then
@@ -36,10 +36,10 @@ stop() {
   echo "Glow off."
 }
 
-# Uses macOS's own notifyutil, so it is instant and does nothing when Edge Glow is not running.
+# Uses macOS's own notifyutil, so it is instant and does nothing when GlowUp is not running.
 notify() {
   case "${1:-}" in
-    idle|thinking|waiting|done|error) notifyutil -p "com.edgeglow.status.$1" ;;
+    idle|thinking|waiting|done|error) notifyutil -p "com.glowup.status.$1" ;;
     *) echo "Usage: $0 notify idle|thinking|waiting|done|error"; exit 1 ;;
   esac
 }

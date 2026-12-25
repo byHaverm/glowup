@@ -1,4 +1,4 @@
-// Edge Glow: car-style ambient light around the edges of the Mac screen.
+// GlowUp: car-style ambient light around the edges of the Mac screen.
 // A dim neon line breathes all the way around, a bright comet with a soft tail chases over it,
 // a halo hugs the notch, and a welcome sweep runs from the notch down both sides when it starts,
 // the screen wakes or the Mac is unlocked. AI agents and scripts can light it up with their
@@ -9,7 +9,7 @@
 
 import AppKit
 
-// `edge-glow wallpaper-colors` prints the colors Match wallpaper would use, then quits.
+// `glowup wallpaper-colors` prints the colors Match wallpaper would use, then quits.
 if CommandLine.arguments.dropFirst().first == "wallpaper-colors" {
     guard let screen = NSScreen.screens.first, let colors = wallpaperColors(for: screen) else {
         print("The wallpaper could not be read or has no vivid colors; Match wallpaper uses Ice.")

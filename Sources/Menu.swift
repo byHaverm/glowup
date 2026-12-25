@@ -9,7 +9,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     init(controller: GlowController) {
         self.controller = controller
         super.init()
-        let icon = NSImage(systemSymbolName: "sparkles", accessibilityDescription: "Edge Glow")
+        let icon = NSImage(systemSymbolName: "sparkles", accessibilityDescription: "GlowUp")
         icon?.isTemplate = true
         item.button?.image = icon
         let menu = NSMenu()
@@ -20,7 +20,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let title = NSMenuItem(title: "Edge Glow", action: nil, keyEquivalent: "")
+        let title = NSMenuItem(title: "GlowUp", action: nil, keyEquivalent: "")
         title.isEnabled = false
         menu.addItem(title)
         menu.addItem(entry("Glow on", #selector(toggle), checked: Prefs.isOn))
@@ -38,7 +38,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
                              AgentState.allCases.map { ($0.title, $0.rawValue, $0 == controller.state) },
                              #selector(preview)))
         menu.addItem(.separator())
-        menu.addItem(entry("Quit Edge Glow", #selector(quit)))
+        menu.addItem(entry("Quit GlowUp", #selector(quit)))
     }
 
     private func entry(_ title: String, _ action: Selector, checked: Bool = false, value: String? = nil) -> NSMenuItem {
