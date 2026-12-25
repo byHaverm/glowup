@@ -14,7 +14,7 @@ You need macOS 12 or later, [Homebrew](https://brew.sh) and Apple's command line
 (`xcode-select --install`).
 
 ```bash
-brew install USERNAME/tap/glowup
+brew install byhaverm/tap/glowup
 brew services start glowup      # start now and at every login
 ```
 
@@ -23,7 +23,7 @@ To stop it: `brew services stop glowup`. To remove it: `brew uninstall glowup`.
 ### From source
 
 ```bash
-git clone https://github.com/USERNAME/glowup.git
+git clone https://github.com/byHaverm/glowup.git
 cd glowup
 ./glow.sh start      # builds on first run, then starts
 ./glow.sh stop
