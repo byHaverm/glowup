@@ -1,8 +1,7 @@
 // GlowUp: car-style ambient light around the edges of the Mac screen.
 // A dim neon line breathes all the way around, a bright comet with a soft tail chases over it,
 // a halo hugs the notch, and a welcome sweep runs from the notch down both sides when it starts,
-// the screen wakes or the Mac is unlocked. AI agents and scripts can light it up with their
-// status (see Status.swift). Choices live in the sparkles menu in the menu bar.
+// the screen wakes or the Mac is unlocked. Choices live in the sparkles menu in the menu bar.
 //
 // Start and stop it with:  ./glow.sh start   ./glow.sh stop
 // After changing a setting in Prefs.swift: ./glow.sh restart
@@ -29,7 +28,6 @@ guard !NSScreen.screens.isEmpty else {
 
 let controller = GlowController()
 let menuBar = MenuBar(controller: controller)
-let statusListener = StatusListener { controller.show($0) }
 controller.rebuild()
 
 // Build again (which replays the welcome sweep) when the screen wakes, when the Mac is unlocked

@@ -10,8 +10,6 @@ struct Edge {
     var sweep: [(from: CGFloat, to: CGFloat)] = []   // how a sweep from the notch crosses this strip
 }
 
-enum FlashStyle { case sweep, double }
-
 /// The ring's path around the screen, clockwise, as straight strips. Screen coordinates have
 /// y pointing up, so clockwise is: top to the right, right side downwards, bottom to the left,
 /// left side upwards. On a Mac with a notch the top goes around it (down its left side, under
@@ -112,19 +110,12 @@ struct RingPath {
 
 /// The ring: one strip per straight piece of the path, each with the always-on line that breathes
 /// and a comet tape that slides. With "Always glow" the line stays bright and there is no comet.
-/// Kept as an object so status effects can be added while it runs.
 final class Ring {
     let strips: [CALayer]
-    private let path: RingPath
-    private let cometBoxes: [CALayer]
-    private let scale: CGFloat
-    private var cometSpeed: Float = 1
 
     /// `notch` is the camera notch in screen-local coordinates, or nil when there is none.
     init(size: CGSize, notch: CGRect?, scale: CGFloat, theme: Theme, lapSeconds: Double, alwaysGlow: Bool) {
-        self.scale = scale
         let path = RingPath(size: size, notch: notch)
-        self.path = path
         let perimeter = path.perimeter
         let period = perimeter / CGFloat(comets)
         let speed = perimeter / CGFloat(lapSeconds)              // comet, points per second
@@ -136,7 +127,7 @@ final class Ring {
         let cometSize = min(cometLength, period)              // a comet never overlaps the next one
         let cometImage = alwaysGlow ? nil : makeCometImage(length: cometSize, scale: scale, theme: theme)
 
-        var strips: [CALayer] = [], boxes: [CALayer] = [], bases: [CALayer] = []
+        var strips: [CALayer] = [], bases: [CALayer] = []
         for edge in path.edges {
             // A strip the length of the edge, glowWidth deep, hanging below its start point,
             // then rotated so it runs clockwise with the glow on the inside of the screen.
@@ -209,10 +200,8 @@ final class Ring {
             tape.add(slide, forKey: "flow")
             cometBox.addSublayer(tape)
             strip.addSublayer(cometBox)
-            boxes.append(cometBox)
         }
         self.strips = strips
-        cometBoxes = boxes
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + welcomeSeconds + 0.3) {
             CATransaction.begin()
@@ -220,58 +209,5 @@ final class Ring {
             bases.forEach { $0.mask = nil }
             CATransaction.commit()
         }
-    }
-
-    /// Lights the whole ring in one color for a moment: a sweep from the notch down both sides
-    /// that fades out, or two quick flashes.
-    func flash(_ color: NSColor, style: FlashStyle) {
-        let start = CACurrentMediaTime() + 0.05
-        let seconds = style == .sweep ? 2.2 : 1.2
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for (edge, strip) in zip(path.edges, strips) {
-            let overlay = CALayer()
-            overlay.frame = strip.bounds
-            overlay.contents = makeSolidImage(scale: scale, color: color)
-            overlay.contentsGravity = .resize
-            overlay.opacity = 0
-            let light = CAKeyframeAnimation(keyPath: "opacity")
-            switch style {
-            case .sweep:
-                overlay.mask = path.sweepMask(for: edge, start: start, seconds: 0.9)
-                light.values = [1, 1, 0]
-                light.keyTimes = [0, 0.55, 1]
-            case .double:
-                light.values = [0, 0.95, 0, 0.95, 0]
-                light.keyTimes = [0, 0.15, 0.45, 0.6, 1]
-            }
-            light.beginTime = start
-            light.duration = seconds
-            light.fillMode = .both
-            light.isRemovedOnCompletion = false
-            light.preferredFrameRateRange = CAFrameRateRange(minimum: framesPerSecond, maximum: framesPerSecond,
-                                                             preferred: framesPerSecond)
-            overlay.add(light, forKey: "flash")
-            strip.addSublayer(overlay)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05 + seconds + 0.3) { overlay.removeFromSuperlayer() }
-        }
-        CATransaction.commit()
-    }
-
-    /// Changes how fast the comet runs without a jump: each comet keeps its place and carries on
-    /// at the new speed, on every strip at the same moment.
-    func setCometSpeed(_ newSpeed: Float) {
-        guard newSpeed != cometSpeed else { return }
-        cometSpeed = newSpeed
-        let now = CACurrentMediaTime()
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for box in cometBoxes {
-            let local = box.convertTime(now, from: nil)
-            box.beginTime = box.superlayer?.convertTime(now, from: nil) ?? now
-            box.timeOffset = local
-            box.speed = newSpeed
-        }
-        CATransaction.commit()
     }
 }

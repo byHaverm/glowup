@@ -14,14 +14,9 @@ func makeOverlayWindow(frame: CGRect) -> NSWindow {
     return window
 }
 
-/// Owns the ring and halo windows, builds them from the menu choices, and shows agent status.
+/// Owns the ring and halo windows and builds them from the menu choices.
 final class GlowController {
-    var onStateChange: ((AgentState) -> Void)?
-    private(set) var state: AgentState = .idle
     private var windows: [NSWindow] = []
-    private var ring: Ring?
-    private var halo: Halo?
-    private var pendingIdle: DispatchWorkItem?
     private var wallpaperTimer: Timer?
     private var wallpaperStamp = ""
 
@@ -29,8 +24,6 @@ final class GlowController {
     func rebuild() {
         windows.forEach { $0.orderOut(nil) }
         windows.removeAll()
-        ring = nil
-        halo = nil
         wallpaperTimer?.invalidate()
         wallpaperTimer = nil
         guard Prefs.isOn, let screen = NSScreen.screens.first else { return }
@@ -67,59 +60,15 @@ final class GlowController {
                 window.contentView = view
                 windows.append(window)
             }
-            self.ring = ring
         }
         if Prefs.layout.showsHalo {
             let halo = Halo(screen: screen, theme: theme)
             windows.append(halo.window)
-            self.halo = halo
         }
         windows.forEach { $0.orderFrontRegardless() }
         CATransaction.commit()
 
-        // Keep a lasting status (thinking, waiting) across a rebuild, without replaying flashes.
-        // The comet's speed changes only after the welcome sweep, so it does not fade in early.
-        if state == .thinking || state == .waiting {
-            halo?.show(state)
-            let ring = self.ring
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + welcomeSeconds + 1.0) { [weak self] in
-                guard let self, self.ring === ring else { return }
-                ring?.setCometSpeed(self.state.cometSpeed)
-            }
-        }
         if Prefs.theme == .wallpaper { watchWallpaper(on: screen) }
-    }
-
-    /// Shows a status. Done and error go back to normal after a few seconds; thinking and
-    /// waiting stay until the next status, or 15 minutes without one, so a crashed agent never
-    /// leaves it stuck. One light serves every agent session: the latest signal wins.
-    func show(_ newState: AgentState) {
-        let lasting = newState == .thinking || newState == .waiting
-        if newState == state, lasting {
-            backToIdle(after: 15 * 60)           // still busy: only push the time limit back
-            return
-        }
-        state = newState
-        halo?.show(newState)
-        ring?.setCometSpeed(newState.cometSpeed)
-        switch newState {
-        case .waiting: ring?.flash(newState.color!, style: .sweep)
-        case .done: ring?.flash(newState.color!, style: .sweep)
-        case .error: ring?.flash(newState.color!, style: .double)
-        case .idle, .thinking: break
-        }
-        backToIdle(after: lasting ? 15 * 60 : newState == .idle ? nil : 3.5)
-        onStateChange?(newState)
-    }
-
-    /// Replaces any pending return to idle with one after `seconds`, or none.
-    private func backToIdle(after seconds: Double?) {
-        pendingIdle?.cancel()
-        pendingIdle = nil
-        guard let seconds else { return }
-        let work = DispatchWorkItem { [weak self] in self?.show(.idle) }
-        pendingIdle = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
     /// Match wallpaper: looks for a new wallpaper every 10 seconds and rebuilds in its colors.

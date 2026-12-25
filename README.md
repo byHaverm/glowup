@@ -1,11 +1,10 @@
 # GlowUp
 
-Car-style ambient light around the edges of your Mac screen. A soft neon line glows all the way
-around, a bright comet chases over it, and a halo hugs the camera notch. It can also show what
-your AI coding agent is doing: purple while it thinks, amber when it waits for you, green when
-it is done.
+Make your Mac glow. A soft neon line glows all the way around your screen, a bright comet chases
+over it, and a halo hugs the camera notch. Pick a theme, a layout or a still glow from the menu
+bar.
 
-- Lightweight: about 16 MB of memory, no Dock icon, clicks pass straight through the light.
+- Lightweight: about 13 MB of memory, no Dock icon, clicks pass straight through the light.
 - Lives in the menu bar (the sparkles icon).
 - Built from source on your Mac, with no extra libraries.
 
@@ -42,32 +41,8 @@ Click the sparkles icon in the menu bar.
 | Layout | Ring and notch halo, ring only, or notch halo only |
 | Speed | Calm, normal or fast comet |
 | Replay welcome | Plays the opening sweep from the notch again |
-| Preview status | Shows each agent status once |
 
 Your choices are remembered between runs.
-
-## Agent status lights
-
-Any script or agent can set the status:
-
-```bash
-notifyutil -p com.glowup.status.thinking   # purple, comet runs faster
-notifyutil -p com.glowup.status.waiting    # amber, comet slows down
-notifyutil -p com.glowup.status.done       # green sweep
-notifyutil -p com.glowup.status.error      # red flashes
-notifyutil -p com.glowup.status.idle       # back to normal
-```
-
-Done and error go back to normal after a few seconds. Thinking and waiting stay until the next
-status, or 15 minutes without one.
-
-### Claude Code
-
-Add the hooks from [claude-hooks.json](claude-hooks.json) to the `hooks` section of your
-`~/.claude/settings.json` (merge them with any hooks you already have). The light then turns
-purple while Claude works, amber when it asks for permission, and green when it finishes.
-
-With Homebrew the file is also at `$(brew --prefix)/share/glowup/claude-hooks.json`.
 
 ## Tuning
 

@@ -52,16 +52,6 @@ func makeBaseImage(edge: Edge, perimeter: CGFloat, scale: CGFloat, theme: Theme)
     return ctx.makeImage()
 }
 
-/// A ring strip in one color, for the status flashes. Stretched to the strip's length.
-func makeSolidImage(scale: CGFloat, color: NSColor) -> CGImage? {
-    let height = Int((glowWidth * scale).rounded())
-    guard let ctx = makeContext(width: 4, height: height) else { return nil }
-    ctx.setFillColor(color.cgColor)
-    ctx.fill(CGRect(x: 0, y: 0, width: 4, height: height))
-    applyGlowProfile(ctx, height: height)
-    return ctx.makeImage()
-}
-
 /// One comet, colored from tail to head: almost invisible at the tail, bright at the head, with
 /// a short soft edge at the very front. `length` points long. Every strip shows this same small
 /// picture, so the ring keeps one copy of it in memory.
@@ -115,19 +105,5 @@ func makeHaloImage(size: CGSize, pad: CGFloat, scale: CGFloat, colors: [NSColor]
         ctx.endTransparencyLayer()
         ctx.restoreGState()
     }
-    return ctx.makeImage()
-}
-
-/// A soft round spot of light, white in the middle, for the "thinking" scanner.
-func makeSpotImage(scale: CGFloat, color: NSColor) -> CGImage? {
-    let side = Int(64 * scale)
-    guard let ctx = makeContext(width: side, height: side) else { return nil }
-    let center = CGPoint(x: side / 2, y: side / 2)
-    let gradient = CGGradient(colorsSpace: ctx.colorSpace,
-                              colors: [NSColor.white.cgColor, color.withAlphaComponent(0.8).cgColor,
-                                       color.withAlphaComponent(0).cgColor] as CFArray,
-                              locations: [0, 0.3, 1])!
-    ctx.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center,
-                           endRadius: CGFloat(side) / 2, options: [])
     return ctx.makeImage()
 }

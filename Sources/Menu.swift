@@ -1,7 +1,6 @@
 import AppKit
 
-/// The sparkles icon in the menu bar and its menu. The icon takes the status color while an
-/// agent is busy.
+/// The sparkles icon in the menu bar and its menu.
 final class MenuBar: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let controller: GlowController
@@ -15,7 +14,6 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
-        controller.onStateChange = { [weak self] state in self?.item.button?.contentTintColor = state.color }
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -34,9 +32,6 @@ final class MenuBar: NSObject, NSMenuDelegate {
                              #selector(pickSpeed)))
         menu.addItem(.separator())
         menu.addItem(entry("Replay welcome", #selector(replay)))
-        menu.addItem(submenu("Preview status",
-                             AgentState.allCases.map { ($0.title, $0.rawValue, $0 == controller.state) },
-                             #selector(preview)))
         menu.addItem(.separator())
         menu.addItem(entry("Quit GlowUp", #selector(quit)))
     }
@@ -89,11 +84,6 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc private func replay() {
         controller.rebuild()
-    }
-
-    @objc private func preview(_ sender: NSMenuItem) {
-        guard let value = sender.representedObject as? String, let state = AgentState(rawValue: value) else { return }
-        controller.show(state)
     }
 
     @objc private func quit() {

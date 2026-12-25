@@ -1,7 +1,6 @@
 #!/bin/bash
-# Start or stop GlowUp, or send it an agent status.
+# Start or stop GlowUp.
 # Usage: ./glow.sh start | stop | restart
-#        ./glow.sh notify idle | thinking | waiting | done | error
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -36,18 +35,9 @@ stop() {
   echo "Glow off."
 }
 
-# Uses macOS's own notifyutil, so it is instant and does nothing when GlowUp is not running.
-notify() {
-  case "${1:-}" in
-    idle|thinking|waiting|done|error) notifyutil -p "com.glowup.status.$1" ;;
-    *) echo "Usage: $0 notify idle|thinking|waiting|done|error"; exit 1 ;;
-  esac
-}
-
 case "${1:-}" in
   start) start ;;
   stop) stop ;;
   restart) stop; sleep 0.3; start ;;
-  notify) notify "${2:-}" ;;
-  *) echo "Usage: $0 start|stop|restart|notify <state>"; exit 1 ;;
+  *) echo "Usage: $0 start|stop|restart"; exit 1 ;;
 esac
