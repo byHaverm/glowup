@@ -133,6 +133,9 @@ final class Ring {
         // is hidden (the sweep pieces and the comet hold their starting values).
         let start = CACurrentMediaTime() + 0.25
 
+        let cometSize = min(cometLength, period)              // a comet never overlaps the next one
+        let cometImage = alwaysGlow ? nil : makeCometImage(length: cometSize, scale: scale, theme: theme)
+
         var strips: [CALayer] = [], boxes: [CALayer] = [], bases: [CALayer] = []
         for edge in path.edges {
             // A strip the length of the edge, glowWidth deep, hanging below its start point,
@@ -177,9 +180,9 @@ final class Ring {
             strips.append(strip)
             if alwaysGlow { continue }   // a still ring: no comet, so nothing moves
 
-            // The comet: a tape long enough to cover the edge while sliding one full period.
-            // It slides forward one period per loop and jumps back, which looks seamless because
-            // the tape repeats. Each edge starts where the previous one ends.
+            // The comet: a tape long enough to cover the edge while sliding one full period, with
+            // one comet every period. It slides forward one period per loop and jumps back, which
+            // looks seamless because the tape repeats. Each edge starts where the previous one ends.
             let cometBox = CALayer()
             cometBox.frame = strip.bounds
             let fadeIn = animation("opacity", from: 0, to: 1, begin: start + welcomeSeconds, duration: 1)
@@ -190,8 +193,13 @@ final class Ring {
             let tape = CALayer()
             tape.anchorPoint = .zero
             tape.bounds = CGRect(x: 0, y: 0, width: period * CGFloat(periods), height: glowWidth)
-            tape.contents = makeCometTape(periods: periods, period: period, scale: scale, theme: theme)
-            tape.contentsGravity = .resize
+            for p in 0..<periods {
+                let comet = CALayer()
+                comet.frame = CGRect(x: CGFloat(p) * period, y: 0, width: cometSize, height: glowWidth)
+                comet.contents = cometImage
+                comet.contentsGravity = .resize
+                tape.addSublayer(comet)
+            }
             tape.position = CGPoint(x: -period, y: 0)
             let slide = animation("position.x", from: -period, to: 0, begin: start, duration: Double(period / speed))
             slide.repeatCount = .infinity

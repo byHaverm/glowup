@@ -62,31 +62,23 @@ func makeSolidImage(scale: CGFloat, color: NSColor) -> CGImage? {
     return ctx.makeImage()
 }
 
-/// A tape with one comet every `period` points: colored from tail to head, almost invisible
-/// at the tail, bright at the head, with a short soft edge at the very front.
-func makeCometTape(periods: Int, period: CGFloat, scale: CGFloat, theme: Theme) -> CGImage? {
-    let length = period * CGFloat(periods)
-    let pixelsPerPoint = min(1, 16_384 / length)        // stay under the largest picture the GPU takes
-    let width = Int((length * pixelsPerPoint).rounded())
+/// One comet, colored from tail to head: almost invisible at the tail, bright at the head, with
+/// a short soft edge at the very front. `length` points long. Every strip shows this same small
+/// picture, so the ring keeps one copy of it in memory.
+func makeCometImage(length: CGFloat, scale: CGFloat, theme: Theme) -> CGImage? {
+    let width = max(1, Int((length * scale).rounded()))
     let height = Int((glowWidth * scale).rounded())
     guard let ctx = makeContext(width: width, height: height) else { return nil }
 
     let colors = CGGradient(colorsSpace: ctx.colorSpace, colors: theme.comet.map { $0.cgColor } as CFArray,
                             locations: theme.comet.indices.map { CGFloat($0) / CGFloat(theme.comet.count - 1) })!
-    let comet = min(cometLength, period)                // a comet never overlaps the next one
-    let head = 1 - min(0.05, 6 / comet)
+    let head = 1 - min(0.05, 6 / length)
     let tail = CGGradient(colorsSpace: ctx.colorSpace, colors: alphas([0, 0.08, 0.35, 1, 1, 0]),
                           locations: [0, 0.3, 0.65, 0.93, head, 1])!
-    let cometPixels = comet * pixelsPerPoint
-    for p in 0..<periods {
-        let x0 = CGFloat(p) * period * pixelsPerPoint
-        ctx.saveGState()
-        ctx.clip(to: CGRect(x: x0, y: 0, width: cometPixels, height: CGFloat(height)))
-        ctx.drawLinearGradient(colors, start: CGPoint(x: x0, y: 0), end: CGPoint(x: x0 + cometPixels, y: 0), options: [])
-        ctx.setBlendMode(.destinationIn)
-        ctx.drawLinearGradient(tail, start: CGPoint(x: x0, y: 0), end: CGPoint(x: x0 + cometPixels, y: 0), options: [])
-        ctx.restoreGState()
-    }
+    let end = CGPoint(x: CGFloat(width), y: 0)
+    ctx.drawLinearGradient(colors, start: .zero, end: end, options: [])
+    ctx.setBlendMode(.destinationIn)
+    ctx.drawLinearGradient(tail, start: .zero, end: end, options: [])
     applyGlowProfile(ctx, height: height)
     return ctx.makeImage()
 }
